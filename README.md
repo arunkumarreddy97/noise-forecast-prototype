@@ -16,7 +16,31 @@ Each prototype has a guide panel with shortcuts to every flow and switches for r
 
 ## How it's built
 
-Each prototype is a single self-contained HTML file with inline CSS and JavaScript. There is no build step and no dependencies apart from the Inter font from Google Fonts.
+Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies apart from the Inter font from Google Fonts.
+
+```
+noise-forecast-prototype/
+├── index.html          Landing page linking both prototypes
+├── assets/             Shared by both apps
+│   ├── tokens.css      Design tokens: colour primitives, fonts, type scale, spacing, radius
+│   └── icons.js        Shared 24px line icon set (window.NF_ICONS)
+├── mobile/
+│   ├── index.html      Page structure and guide panel
+│   ├── styles.css      App styles; semantic colours map to tokens.css
+│   └── app.js          Screens, state and interactions
+├── web/
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
+└── vercel.json         Clean URLs on Vercel
+```
+
+**Where to change things**
+
+- A brand colour, font or level colour for both apps: `assets/tokens.css`. Each app's `styles.css` maps these primitives to semantic names such as `--o` (accent) or `--ink` (text) inside its `.app` block, including the night palette.
+- An icon: `assets/icons.js`. Icons use `currentColor`, so they take the text colour around them.
+- Copy, screens or behaviour: the app's `app.js`. Screens are functions that return HTML, driven by a single state object `S`.
+- Layout and components: the app's `styles.css`.
 
 ## Run it locally
 
@@ -27,7 +51,7 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-Or just open `mobile/index.html` or `web/index.html` in a browser.
+Opening `mobile/index.html` or `web/index.html` straight from the folder also works, because all paths are relative.
 
 ## Deployment
 
