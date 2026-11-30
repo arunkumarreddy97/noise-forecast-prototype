@@ -184,3 +184,8 @@ textarea.note:focus{border-color:var(--ink)}
 /* Ask the app button (Settings › Display can hide it) */
 .askfab{position:absolute;right:16px;bottom:96px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:600;z-index:6;box-shadow:0 4px 12px rgba(0,0,0,.22)}
 .still{animation:none!important}
+
+/* Night sheets: lift them clearly off the dark screen */
+.app.nt .dim{background:rgba(0,0,0,.62)}
+.app.nt .sheet{background:#252D36;box-shadow:0 0 0 1px #3A4552,0 -12px 40px rgba(0,0,0,.55)}
+.app.nt .sheet .card{background:#2E3741}
