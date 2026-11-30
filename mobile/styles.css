@@ -68,7 +68,7 @@ button{font-family:inherit}
 .cap{width:1px;height:4px;background:currentColor;opacity:.5;margin-left:-4px}
 .scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-bottom:24px}
 .scroll::-webkit-scrollbar{display:none}
-.hasnav .scroll{padding-bottom:104px}
+.hasnav .scroll{padding-bottom:156px}
 .nb{display:grid;grid-template-columns:96px 1fr 96px;align-items:center;height:44px;padding:0 8px;flex:none}
 .nb .ttl{text-align:center;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .back{display:flex;align-items:center;gap:2px;color:var(--o7);font-size:17px;height:44px;padding-right:8px}
@@ -181,3 +181,6 @@ textarea.note:focus{border-color:var(--ink)}
 /* lock screen */
 .lock{background:linear-gradient(180deg,#1B2430 0%,#2A3442 55%,#3A2A22 100%);color:#fff}
 .notif{background:rgba(246,244,241,.9);color:#1A1F24;border-radius:22px;padding:16px;display:flex;gap:12px}
+/* Ask the app button (Settings › Display can hide it) */
+.askfab{position:absolute;right:16px;bottom:96px;height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:6px;font-size:15px;line-height:20px;font-weight:600;z-index:6;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.still{animation:none!important}

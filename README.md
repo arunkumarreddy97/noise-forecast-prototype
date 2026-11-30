@@ -8,8 +8,8 @@ Designed by **Arun Kumar Reddy**, Product Designer, and built as working prototy
 
 | Folder | Prototype | Best on |
 | --- | --- | --- |
-| [`/mobile`](mobile/index.html) | iPhone app: first launch, Today (day and night views), 48-hour forecast, two-tap sound reports, updates, alerts, settings and a lock-screen alert | Any screen |
-| [`/web`](web/index.html) | Resident website: address search, interactive hour-by-hour chart, report flow, updates and settings | Desktop or laptop |
+| [`/mobile`](mobile/index.html) | iPhone app: first launch, Today (day and night views), a 48-hour forecast as a tappable list of time blocks, conditions, two-tap noise and shadow flicker reports, Ask the app, updates, alerts, local benefits over time, display settings and a lock-screen alert | Any screen |
+| [`/web`](web/index.html) | Resident website: address search, a 48-hour strip with day columns and a selected-time panel, conditions table, report flow, Ask the app side panel, updates, local benefits over time and settings | Desktop or laptop |
 | [`index.html`](index.html) | Landing page linking both | Any screen |
 
 Each prototype has a guide panel with shortcuts to every flow and switches for real-world situations: night time, no internet, a server error on send, blocked location and an empty updates list.
