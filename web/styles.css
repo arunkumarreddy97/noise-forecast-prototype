@@ -221,6 +221,7 @@ textarea.ta:focus{border:2px solid var(--ink);padding:11px 15px;box-shadow:0 0 0
 /* Night overlays: clearly raised above the dark page */
 .app.night .scrim{background:rgba(0,0,0,.68)}
 .app.night .dialog,.app.night .drawer{background:#252D36;box-shadow:0 0 0 1px #3A4552,0 12px 32px rgba(0,0,0,.5),0 32px 64px rgba(0,0,0,.5)}
-.app.night .dialog .lvlbtn{background:#2E3741;border-color:#4A5560}
-.app.night .dialog .lvlbtn[aria-checked="true"]{background:var(--o1);border-color:var(--o)}
+.app.night .dialog .lvlbtn,.app.night .dialog .opt{background:#2E3741;border-color:#4A5560}
+.app.night .dialog .opt:hover{background:#343E49}
+.app.night .dialog .lvlbtn[aria-checked="true"],.app.night .dialog .opt[aria-checked="true"]{background:var(--o1);border-color:var(--o)}
 .app.night .dialog .tile{background:#2E3741}
