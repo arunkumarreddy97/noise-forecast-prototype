@@ -229,9 +229,10 @@ function reportDlg(){const R=S.report;
   '<div class="col gap12'+(busy?' disabledwrap':'')+'"><div class="col gap4"><h2 class="h2">What do you notice?</h2><p class="s i2">Optional. It helps engineers find the cause.</p></div><div class="row gap8" style="flex-wrap:wrap">'+['Swishing','Rhythmic thumping','Humming or tone','Mechanical noise','Vibration','Something else'].map(x=>'<button class="chip" data-act="rType" data-arg="'+x+'" aria-pressed="'+R.types.includes(x)+'">'+(R.types.includes(x)?ic('check',16):'')+x+'</button>').join('')+'</div>'+
   '<span class="lbl">Where are you?</span><div class="row gap12" role="radiogroup">'+[['Inside','home'],['Garden','tree'],['In bed','bed']].map(x=>'<button class="where" role="radio" aria-checked="'+(R.where===x[0])+'" data-act="rWhere" data-arg="'+x[0]+'">'+ic(x[1],20)+x[0]+'</button>').join('')+'</div>'+
   '<div class="row sb"><label class="lbl" for="rnote">Note (optional)</label><span class="c i3" id="rcount">'+R.note.length+' / 280</span></div><textarea class="ta" id="rnote" maxlength="280" placeholder="Anything else, like “it started after 23:00”">'+R.note.replace(/</g,'&lt;')+'</textarea>'+
-  '<div class="banner ok" style="padding:14px 16px">'+ic('pin',20)+'<div class="grow col"><b class="b6" style="color:var(--ink)">Use my location for this report only</b><span class="s i2">Otherwise we use '+S.place+'. No name is ever stored.</span></div><button class="tog okc" role="switch" aria-label="Use my location for this report" aria-checked="'+R.loc+'" data-act="rLoc"></button></div></div>'+
+  '<div class="banner ok" style="padding:14px 16px">'+ic('pin',20)+'<div class="grow col"><b class="b6" style="color:var(--ink)">Share location for this report only</b><span class="s i2">'+(R.loc?'Links your report to the forecast. No name is ever stored.':'Needed to use your report. We only save it with this one report.')+'</span></div><button class="tog okc" role="switch" aria-label="Share location for this report" aria-checked="'+R.loc+'" data-act="rLoc"></button></div></div>'+
   '<div class="row sb"><button class="btn g" data-act="rSend"'+(busy?' disabled':'')+'>Skip and send</button><button class="btn p" data-act="rSend"'+(busy?' aria-disabled="true"':'')+'>'+(busy?spinner('#fff')+'Sending…':R.state==='failed'?ic('arrow',18)+'Try again':ic('check',18)+'Send report')+'</button></div>';}
  let out='<div class="scrim" data-act="rClose"></div><div class="dialog" role="dialog" aria-label="Report a sound">'+h+'</div>';
+ if(R.locNeed){const blocked=S.locState==='blocked';out+='<div class="scrim" style="z-index:42" data-act="locNo"></div><div class="dialog sm2" role="alertdialog" aria-label="We need your location to use this report" style="width:520px"><span style="width:48px;height:48px;border-radius:24px;background:var(--o1);display:flex;align-items:center;justify-content:center">'+ic('pin',24,'var(--o7)')+'</span><h2 class="h3">We need your location to use this report</h2><p class="i2">Your location tells us which wind farm you mean and links your report to the forecast for that spot. Without it, we can’t use your report.</p><p class="s i3">We only save it with this one report. No name, no account.</p>'+(R.locHow||blocked?(blocked?banner('warn','warn','Location is blocked for this site.'):'')+'<div class="tile" style="gap:10px;padding:16px"><span class="b6">Turn it on in your browser</span>'+['Click the lock icon next to the web address','Open Site settings › Location','Choose Allow, then send again'].map((t,i)=>'<span class="row gap12 s"><span style="width:22px;height:22px;border-radius:11px;background:var(--surf);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">'+(i+1)+'</span>'+t+'</span>').join('')+'</div>':'')+'<div class="row gap12" style="justify-content:flex-end">'+(R.locHow||blocked?'':'<button class="btn s" data-act="locHow">How to turn it on in your browser</button>')+'<button class="btn p" data-act="locAllow">'+(blocked?'Try again':'Allow location')+'</button></div></div>';}
  if(R.confirm)out+='<div class="scrim" style="z-index:42" data-act="rKeep"></div><div class="dialog sm2" role="alertdialog" aria-label="Discard this report?"><h2 class="h3">Discard this report?</h2><p class="s i2">Your answers will be lost.</p><div class="row gap12" style="justify-content:flex-end"><button class="btn s" data-act="rKeep">Keep editing</button><button class="btn r" data-act="rDiscard">Discard</button></div></div>';
  return out;}
 function quickDlg(){return '<div class="scrim" data-act="qClose"></div><div class="dialog" role="dialog" aria-label="Quick report" style="width:640px"><div class="row sb"><div class="col"><span class="h3">Quick report</span><span class="s i3">02:40 · '+S.place+', your saved place</span></div><button class="round" aria-label="Close" data-act="qClose">'+ic('x',18)+'</button></div><h2 class="h2">How does it sound right now?</h2><div class="row gap8" role="radiogroup">'+LBL.map((l,i)=>'<button class="lvlbtn" style="padding:16px 6px" role="radio" aria-checked="'+(S.quickLvl===i)+'" data-act="qLvl" data-arg="'+i+'">'+houses(i,64,28,S.night)+'<span>'+l+'</span></button>').join('')+'</div><button class="btn p lg full" data-act="qSend"'+(S.quickLvl<0?' disabled':'')+'>'+ic('check',20)+'Send now</button><p class="s i3" style="text-align:center">Add the sound type tomorrow. We’ll remind you at 08:00.</p></div>';}
@@ -275,7 +276,7 @@ function toast(t){S.toast=t;render();clearTimeout(toastT);toastT=setTimeout(()=>
 function go(r){S.route=r;S.placeOpen=false;S.panel=false;render();}
 
 /* ---------- actions ---------- */
-function openReport(){S.placeOpen=false;S.panel=false;S.report={step:1,kind:'noise',lvl:-1,types:[],where:null,note:'',loc:false,state:null,confirm:false};if(S.route==='landing'||S.route==='noforecast')S.route='today';render();}
+function openReport(){S.placeOpen=false;S.panel=false;S.report={step:1,kind:'noise',lvl:-1,types:[],where:null,note:'',loc:true,state:null,confirm:false};if(S.route==='landing'||S.route==='noforecast')S.route='today';render();}
 function sendReport(){const R=S.report;
  if(S.offline){S.report=null;S.queued=1;S.route='today';render();toast('Saved. We’ll send it when you’re back online.');return;}
  R.state='sending';render();
@@ -319,7 +320,10 @@ const A={
  rType(a){const t=S.report.types;const i=t.indexOf(a);i<0?t.push(a):t.splice(i,1);render();},
  rWhere(a){S.report.where=S.report.where===a?null:a;render();},
  rLoc(){S.report.loc=!S.report.loc;render();},
- rSend(){if(S.report.state==='sending')return;sendReport();},
+ rSend(){const R=S.report;if(R.state==='sending')return;if(!R.loc||S.locState==='blocked'){R.locNeed=true;render();return;}sendReport();},
+ locNo(){S.report.locNeed=false;S.report.locHow=false;render();},
+ locHow(){S.report.locHow=true;render();},
+ locAllow(){const R=S.report;if(S.locState==='blocked'){if(S.blockedTry){S.locState='idle';S.blockedTry=false;}else{S.blockedTry=true;R.locHow=true;render();toast('Location is still blocked for this site');return;}}R.loc=true;R.locNeed=false;R.locHow=false;S.browser=null;sendReport();},
  rClose(){const R=S.report;if(R.state==='sending')return;const dirty=R.lvl>=0||R.types.length||R.note||R.where;if(dirty&&R.state!=='sent'){R.confirm=true;render();}else{S.report=null;render();}},
  rKeep(){S.report.confirm=false;render();},
  rDiscard(){S.report=null;render();toast('Report discarded');},
@@ -368,7 +372,7 @@ document.addEventListener('keydown',e=>{
   return;}
  if(e.target.id==='askq'&&e.key==='Enter'){e.preventDefault();A.askSend();return;}
  if(e.target.matches&&e.target.matches('tr[data-act]')&&e.key==='Enter'){A.condRow(e.target.dataset.arg);return;}
- if(e.key==='Escape'){if(S.ask){A.askClose();return;}if(S.browser){A.bBlock();return;}if(S.confirm){A.cCancel();return;}if(S.report){S.report.confirm?A.rKeep():A.rClose();return;}if(S.quick){A.qClose();return;}if(S.panel){A.closePanel();return;}if(S.placeOpen){S.placeOpen=false;render();return;}}
+ if(e.key==='Escape'){if(S.ask){A.askClose();return;}if(S.browser){A.bBlock();return;}if(S.confirm){A.cCancel();return;}if(S.report){S.report.locNeed?A.locNo():S.report.confirm?A.rKeep():A.rClose();return;}if(S.quick){A.qClose();return;}if(S.panel){A.closePanel();return;}if(S.placeOpen){S.placeOpen=false;render();return;}}
  if(S.panel&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();A.hourStep(e.key==='ArrowLeft'?-1:1);return;}
  if(e.target.hasAttribute&&e.target.hasAttribute('data-chartsvg')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();S.sel=Math.max(2,Math.min(49,S.sel+(e.key==='ArrowLeft'?-1:1)));S.blk=null;render('[data-chartsvg]');return;}
  if(e.target.hasAttribute&&e.target.hasAttribute('data-chartsvg')&&e.key==='Enter'){S.panel=true;render();}
@@ -391,13 +395,13 @@ window.addEventListener('resize',fit);
 /* ---------- guide ---------- */
 const J=[['First visit and finding your home',[['W01','Landing'],['W02','Address results'],['W03','No match'],['W04','Location prompt'],['W05','Location blocked'],['W06','Search offline'],['W07','No forecast here'],['W08','Loading']]],
  ['Today and forecast',[['W09','Today'],['W10','Switch place'],['W11','Hour detail'],['W12','Night view'],['W13','Forecast: noise'],['W14','Shadow flicker'],['W15','Day without flicker'],['W16','Conditions']]],
- ['Report a sound',[['W17','Step 1'],['W18','Reported earlier'],['W19','Step 2: details'],['W20','Sending'],['W21','Send failed'],['W22','Report sent'],['W23','Discard report'],['W24','Offline: saved']]],
+ ['Report a sound',[['W17','Step 1'],['W18','Reported earlier'],['W19','Step 2: details'],['W20','Sending'],['W21','Send failed'],['W22','Report sent'],['W23','Discard report'],['W24','Offline: saved'],['W39','Location needed']]],
  ['Updates',[['W25','Updates'],['W26','Update detail'],['W27','None yet']]],
  ['Alerts, settings and trust',[['W28','Alerts blocked'],['W29','Allow alerts'],['W30','Places and display'],['W31','Delete my data']]],
  ['Information and night',[['W32','How it works'],['W33','Local benefits'],['W34','Quick report at night'],['W38','Ask the app']]]];
 document.getElementById('jumps').innerHTML=J.map(g=>'<div class="g-sec" style="margin-bottom:14px"><div class="g-lbl">'+g[0]+'</div><div class="g-jump">'+g[1].map(x=>'<button class="g-btn" data-jump="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>').join('');
 const NAMES={};J.forEach(g=>g[1].forEach(x=>NAMES[x[0]]=x[1]));
-function jump(id){const keep={offline:false,fail:false};S=fresh();S.nowId=id;const R=(o)=>Object.assign({step:1,kind:'noise',lvl:-1,types:[],where:null,note:'',loc:false,state:null,confirm:false},o);
+function jump(id){const keep={offline:false,fail:false};S=fresh();S.nowId=id;const R=(o)=>Object.assign({step:1,kind:'noise',lvl:-1,types:[],where:null,note:'',loc:true,state:null,confirm:false},o);
  const map={W01:()=>{},W02:()=>{S.q='Linde';S.ddOpen=true},W03:()=>{S.q='Lindenstraat 99';S.ddOpen=true},W04:()=>{S.browser='loc';S.locState='asking'},W05:()=>{S.locState='blocked'},W06:()=>{S.offline=true;S.q='Lindelaan 1';S.searchErr='offline'},
   W07:()=>{S.q='Hoogstraat 4, Utrecht';S.route='noforecast'},W08:()=>{S.route='loading';setTimeout(()=>{if(S.route==='loading'){S.route='today';render();}},2200)},
   W09:()=>{S.route='today'},W10:()=>{S.route='today';S.placeOpen=true},W11:()=>{S.route='today';S.sel=28;S.blk=null;S.panel=true},W12:()=>{S.route='today';S.night=true;S.nightMode='always'},
@@ -407,7 +411,7 @@ function jump(id){const keep={offline:false,fail:false};S=fresh();S.nowId=id;con
   W23:()=>{S.route='today';S.report=R({lvl:3,confirm:true})},W24:()=>{S.route='today';S.offline=true;S.queued=1},
   W25:()=>{S.route='updates'},W26:()=>{S.route='update';S.feedback='Better'},W27:()=>{S.route='updates';S.noUpdates=true},
   W28:()=>{S.route='settings';S.sset='alerts';S.notif='blocked'},W29:()=>{S.route='settings';S.sset='alerts';S.browser='notif'},W30:()=>{S.route='settings';S.sset='places'},W31:()=>{S.route='settings';S.sset='delete';S.confirm=true},
-  W32:()=>{S.route='how'},W33:()=>{S.route='benefits'},W34:()=>{S.route='today';S.night=true;S.nightMode='always';S.quick=true},W38:()=>{S.route='today';S.ask={t:'why'}}};
+  W32:()=>{S.route='how'},W33:()=>{S.route='benefits'},W34:()=>{S.route='today';S.night=true;S.nightMode='always';S.quick=true},W38:()=>{S.route='today';S.ask={t:'why'}},W39:()=>{S.route='today';S.report=R({step:2,lvl:5,loc:false,locNeed:true})}};
  (map[id]||map.W01)();lastRoute=null;render();if(id==='W02'||id==='W03'){const i=document.getElementById('addr');i&&i.focus();}
  document.getElementById('guide').classList.remove('open');}
 function updGuide(){document.querySelectorAll('[data-gt]').forEach(b=>b.setAttribute('aria-checked',String(!!S[b.dataset.gt])));
